@@ -255,6 +255,7 @@ public sealed partial class CrawlSystem(Meitou.Simulation.Population.PopulationD
         long after = Math.Max(0, before + e.Cats);
         world.Player.Money = after;
         if (after != before + e.Cats) { Counters.Add("event.clamped"); Log.Few("clamp", $"purse clamped at 0 (had {before}, asked {e.Cats})"); }
+        var (biggestPot, bestChain, raidBest) = (_ledger.BiggestPot, _ledger.BestChain, _ledger.RaidBest);   // before this outcome: for BarMoments
         switch (e.Outcome)
         {
             case Outcome.Dealt: _ledger.Hands++; _ledger.Staked += before - after; break;
@@ -269,6 +270,29 @@ public sealed partial class CrawlSystem(Meitou.Simulation.Population.PopulationD
             case Outcome.WrestleWon or Outcome.WrestleRefund: _ledger.Paid += after - before; break;
         }
         Counters.Add("event." + e.Outcome);
+        TellBigMoment(world, e, after - before, biggestPot, bestChain, raidBest);
+    }
+
+    /// <summary>A new best past BarMoments' floor goes to The Wasteland Remembers, when it is installed (WastelandLink): a History line and
+    /// gossip in the table's town.</summary>
+    void TellBigMoment(World world, TableEvent e, long carried, long biggestPot, long bestChain, long raidBest)
+    {
+        string who = _players.Length > 0 ? world.Characters.NameOf(_players[0]).Trim() : "";
+        if (who.Length == 0) who = "The squad";
+        string cats(long n) => n.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+        (string History, string Gossip, int Weight)? moment = e.Outcome switch
+        {
+            Outcome.Took when BarMoments.Pot(e.Pot, biggestPot) =>
+                ($"{who} took a {cats(e.Pot)}-cat pot off the Cat Crawlers dealer.", $"someone took the Cat Crawlers dealer for {cats(e.Pot)} cats", 45),
+            Outcome.Lick or Outcome.Girl when BarMoments.Chain(e.Chain, bestChain) =>
+                ($"{who} called {e.Chain} in a row at Cat Crawlers.", $"someone called {e.Chain} in a row at the Cat Crawlers table", 35),
+            Outcome.RaidCarried when BarMoments.Haul(carried, raidBest) =>
+                ($"{who} carried {cats(carried)} cats home from a Looter's Rights raid.", $"someone cleaned up at Looter's Rights, {cats(carried)} cats in one raid", 40),
+            _ => null,
+        };
+        if (moment is not { } m || !world.Characters.TryResolveNext(_dealer, out int slot)) return;
+        Counters.Add("twr.moment");
+        WastelandLink.Tell(world, _data, world.Characters.Next[slot].Position, m.History, m.Gossip, m.Weight);
     }
 
     static int Slot(World world, CharacterId id) => world.Characters.TryResolveNext(id, out int slot) ? slot : -1;

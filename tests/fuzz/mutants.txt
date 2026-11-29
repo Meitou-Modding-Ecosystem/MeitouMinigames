@@ -208,3 +208,24 @@
 ===
             if (n < 0 || n > MaxCharacters || a.Count < at + 3 * (n - 1)) throw new InvalidDataException();
 >>>
+
+@@ TWR-pot-any | PZAMeitouCatCrawlers\mod\src\WastelandLink.cs | twr.moments | a big pot is told even when it is no new best (one story per hand)
+<<<
+    public static bool Pot(long pot, long biggestBefore) => pot >= BigPot && pot > biggestBefore;
+===
+    public static bool Pot(long pot, long biggestBefore) => pot >= BigPot;
+>>>
+
+@@ TWR-chain-equal | PZAMeitouCatCrawlers\mod\src\WastelandLink.cs | twr.moments | a chain that only equals the best is told again
+<<<
+    public static bool Chain(int chain, long bestBefore) => chain >= LongChain && chain > bestBefore;
+===
+    public static bool Chain(int chain, long bestBefore) => chain >= LongChain && chain >= bestBefore;
+>>>
+
+@@ TWR-champion-every-win | PZAMeitouCatCrawlers\mod\src\WastelandLink.cs | twr.moments | every win over the champion is told, not only the first
+<<<
+    public static bool ChampionBeaten(int tier, bool won, bool firstWinOfTier) => won && firstWinOfTier && tier == Champion;
+===
+    public static bool ChampionBeaten(int tier, bool won, bool firstWinOfTier) => won && tier == Champion;
+>>>
