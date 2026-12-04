@@ -39,6 +39,7 @@ static class Program
         .. RaidFuzz.Targets,
         .. WorldFuzz.Targets,
         .. WrestleFuzz.Targets,
+        .. MomentsFuzz.Targets,
     ]);
 
     // ---------------------------------------------------------------------------------------------------------------- core.table

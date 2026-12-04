@@ -89,7 +89,8 @@ public sealed partial class CrawlSystem
         }
 
         // respect
-        int respect = WrestleRewards.Respect(won, won && _wrestle.IsFirstWin(r.Tier), r.Tier, _wrestle.RespectGiven);
+        bool firstWin = won && _wrestle.IsFirstWin(r.Tier);
+        int respect = WrestleRewards.Respect(won, firstWin, r.Tier, _wrestle.RespectGiven);
         if (respect > 0)
         {
             int shekFaction = _data?.FactionIndex(Hosts.Shek.Faction) ?? -1;
@@ -109,6 +110,14 @@ public sealed partial class CrawlSystem
         }
         _wrestle.Note(key, day, r.Tier, won, respect);
         _dirty = true;
+        if (BarMoments.ChampionBeaten(r.Tier, won, firstWin))
+        {
+            // The Wasteland Remembers, when installed: a History line and gossip in the table's town (WastelandLink)
+            Counters.Add("twr.moment");
+            string name = table.NameOf(r.Player).Trim();
+            WastelandLink.Tell(world, _data, table.Next[slot].Position, $"{(name.Length > 0 ? name : "One of the squad")} beat the Shek champion at the arm-wrestling table.",
+                "someone beat the Shek champion at the arm-wrestling table", 50);
+        }
         Log.Line($"wrestle: tier {r.Tier} {r.End} in {r.Seconds:0.0} s; bout {before + 1} today (share {share:0.#}): strength {s0:0.##} -> {cold.Stats?.Strength:0.##}, "
             + $"toughness {t0:0.##} -> {cold.Stats?.Toughness:0.##}; sprain +{sprain:0.#} stun; respect +{respect} ({_wrestle.RespectGiven} given in all)");
     }

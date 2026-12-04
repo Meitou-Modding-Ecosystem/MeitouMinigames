@@ -35,6 +35,13 @@ Find the **Shek Challenger** at Squin's bar and say **"Lock arms."**
 - Requires **MeitouClient 0.21.0 or newer** (tested through 0.22.2 nightlies).
 - Works alongside **PZA's WASD & Controller Support** — no conflicting hotkeys; every action is a list row or clickable button.
 - Your ledger and in-progress hands are saved in the mod's own sidecar file; vanilla saves stay untouched.
+- Works with **The Wasteland Remembers**: with it installed, big moments at the tables (a record pot, a long hot chain, a record Looter's
+  Rights haul, the first win over Squin's champion) go into the squad's History and become gossip in that town. Without it, nothing changes.
+
+## For other mods
+`PZA.CatCrawlers.BarGamesApi` (read it by reflection; see the comment at the top of `mod/src/BarGamesApi.cs`): the squad's ledger
+totals (`Ledger()`), the arm-wrestling record (`Wrestling()`), and whether a character is dealing or playing at an open table right now
+(`AtTable(id)`, so your mod can leave them be).
 
 ## Build from Source
 
