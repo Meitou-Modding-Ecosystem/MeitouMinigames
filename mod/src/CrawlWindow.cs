@@ -258,6 +258,12 @@ public static partial class CrawlWindow
     {
         if (!Window.IsOpen || PzaUi.Typing || s_view != View.Table) return false;
         if (s_highlighted < 0 || s_highlighted >= s_rows.Count) return false;
+        // Only when the table is the front window: with another window open on top, confirm belongs to that window (review on #1).
+        if (Window.Host?.OpenScreens is not { Count: > 0 } open || open[^1] != Id)
+        {
+            Counters.Add("answers.pad_not_front");
+            return false;
+        }
         return PickRow(s_highlighted, "answers.pad");
     }
 

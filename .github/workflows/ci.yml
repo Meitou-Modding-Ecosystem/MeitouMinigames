@@ -70,3 +70,21 @@ jobs:
           if not results or any(result != 'success' for result in results):
               raise SystemExit('A required check failed, was cancelled, or was skipped')
           PY
+
+  release-readiness:
+    name: Release readiness
+    if: always()
+    needs: [development-readiness]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require prerequisite checks
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python - <<'PYCODE'
+          import json, os
+          results = json.loads(os.environ['RESULTS'])
+          if not results or any(r['result'] != 'success' for r in results.values()):
+              raise SystemExit('A prerequisite failed, was cancelled, or was skipped')
+          PYCODE
